@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pregunta Interactiva</title>
+<style>
+  html, body {
+    height: 100%;
+    margin: 0;
+    background: #ffccd9;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Comic Sans MS', Arial, sans-serif;
+  }
+  .card {
+    max-width: 360px;
+    width: 100%;
+    background: linear-gradient(180deg, #fff8ff, #ffe6f0);
+    border-radius: 20px;
+    padding: 28px 20px;
+    text-align: center;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+    border: 1px solid rgba(0,0,0,0.05);
+    position: relative;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.5s ease-in-out;
+  }
+  .card.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  h1 {font-size: 1.4rem; margin: 0 0 10px; color: #4d0066}
+  .emoji {font-size: 2.6rem; margin-bottom: 10px}
+  .row {display: flex; gap: 12px; justify-content: center; margin-top: 18px}
+  .row .btn {flex: 1; padding: 10px 12px; border-radius: 14px; border: none; font-weight: 700; cursor: pointer; font-size: 1rem; transition: transform 0.2s;}
+  .btn-yes {background: #7ee7b6; color: #034b1a;}
+  .btn-no {background: #ff9aa2; color: #5b0000;}
+  .btn:hover {transform: scale(1.05);}
+  .hidden {display: none;}
+  .message {font-size: 0.95rem; margin-top: 10px; text-align: justify; line-height: 1.3;}
+  .back-btn {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    font-weight: bold;
+    cursor: pointer;
+    line-height: 28px;
+    text-align: center;
+    transition: 0.2s;
+  }
+  .back-btn:hover {background: #f0f0f0;}
+</style>
+</head>
+<body>
+
+<!-- Paso 1 -->
+<div class="card show" id="step1">
+  <h1>¿Me perdonas?</h1>
+  <div class="emoji">🥺</div>
+  <div class="row">
+    <button class="btn btn-yes" id="btn-si">Sí</button>
+    <button class="btn btn-no" id="btn-no">No</button>
+  </div>
+</div>
+
+<!-- Cuadro nuevo para "Sí" con humor -->
+<div class="card hidden" id="si-gracias-card">
+  <button class="back-btn" data-back="step1">←</button>
+  <h1>¡Gracias!</h1>
+  <div class="emoji">😜</div>
+  <div class="message">
+    Sabía que eras buena gente… ahora prometo no decir nunca más que copiaste el deber 😜
+  </div>
+</div>
+
+<!-- Paso 2 -->
+<div class="card hidden" id="step2">
+  <button class="back-btn" data-back="step1">←</button>
+  <h1>¿Por qué?</h1>
+  <div class="emoji">🤔</div>
+  <div class="row">
+    <button class="btn btn-yes" id="btn-perdono">Dale, te perdono</button>
+    <button class="btn btn-no" id="btn-porque">Porque no 😢</button>
+  </div>
+</div>
+
+<!-- Nuevo cuadro: Gracias bebiby -->
+<div class="card hidden" id="gracias-card">
+  <button class="back-btn" data-back="step2">←</button>
+  <h1>¡Gracias, bebiby!</h1>
+  <div class="emoji">😎</div>
+  <div class="message">
+    Te doy a Paul de agradecimiento
+  </div>
+</div>
+
+<!-- Paso 3: Perdóname pleease -->
+<div class="card hidden" id="perdame-card">
+  <button class="back-btn" data-back="step2">←</button>
+  <h1>Perdóname, pleease</h1>
+  <div class="emoji">😿</div>
+  <div class="row" id="perdame-options">
+    <button class="btn btn-yes" id="btn-ok-perdame">Ok, te perdono</button>
+    <button class="btn btn-no" id="btn-no-molestar">¡Que nooooo, y punto, deja de molestar!</button>
+  </div>
+</div>
+
+<!-- Paso 4: Mensaje largo -->
+<div class="card hidden" id="mensaje-card">
+  <button class="back-btn" data-back="perdame-card">←</button>
+  <h1>Mensaje importante</h1>
+  <div class="emoji">🥺</div>
+  <div class="message">
+    Mira, sé que hice mal y me arrepiento, pero es que no quiero que estés así conmigo, 
+    puesto que usted es la única que entiende mi humor y con la que puedo charlar de verdad. 
+    Espero de todo corazón que me perdones y te prometo que no se volverá a repetir :3 💖
+  </div>
+  <div class="row" id="mensaje-options">
+    <button class="btn btn-yes" id="btn-dormir">Dale, te perdono pero ya duerme si?</button>
+    <button class="btn btn-no" id="btn-no-perdonar">No amigo, no te voy a perdonar</button>
+  </div>
+</div>
+
+<!-- Paso 5: Te fregaste final -->
+<div class="card hidden" id="fregaste-card">
+  <button class="back-btn" data-back="mensaje-card">←</button>
+  <h1>Te fregaste hermosa 😏</h1>
+  <div class="emoji">😂</div>
+  <div class="message">
+    O me perdonas o te besas a Paul y te lo detonas
+  </div>
+  <div class="row">
+    <button class="btn btn-yes" id="btn-ok-fregaste">Okok, te perdono (para nada fui obligada)</button>
+    <button class="btn btn-no" id="btn-premio">Premio o premio?</button>
+  </div>
+</div>
+
+<!-- Paso 6: Nuevo cuadro tras "Premio o premio?" -->
+<div class="card hidden" id="averiguar-card">
+  <button class="back-btn" data-back="fregaste-card">←</button>
+  <h1>🤭</h1>
+  <div class="emoji">😏</div>
+  <div class="message">
+    No lo sé, pero quieres averiguar?
+  </div>
+</div>
+
+<!-- Paso 7: Mensaje Ok te perdono modificado -->
+<div class="card hidden" id="ok-te-perdono-card">
+  <button class="back-btn" data-back="perdame-card">←</button>
+  <h1>Muchas graciassssssssssssssssss 😄</h1>
+  <div class="emoji">💖</div>
+  <div class="message">
+    No sabes lo feliz que me siento, (me sentía mal porque me tropecé y me caí xd)
+  </div>
+</div>
+
+<!-- Paso 8: Dale, te perdono pero duerme si -->
+<div class="card hidden" id="team-caliente-card">
+  <button class="back-btn" data-back="mensaje-card">←</button>
+  <h1>🥵</h1>
+  <div class="emoji">🔥</div>
+  <div class="message">
+    No puedo, la noche sin ella es muy fría y yo soy más de estar caliente
+  </div>
+</div>
+
+<!-- Paso 9: Nuevo cuadro tras "Okok, te perdono" -->
+<div class="card hidden" id="no-fuiste-obligada-card">
+  <button class="back-btn" data-back="fregaste-card">←</button>
+  <h1>💖</h1>
+  <div class="emoji">😂</div>
+  <div class="message">
+    No fuiste obligada bb, solo que no resistes mi hermosa compañía :3 no te enojes, bebiby
+  </div>
+</div>
+
+<script>
+function show(el){
+  el.classList.remove('hidden');
+  setTimeout(()=>el.classList.add('show'),10);
+}
+function hide(el){
+  el.classList.remove('show');
+  setTimeout(()=>el.classList.add('hidden'),400);
+}
+
+const step1 = document.getElementById('step1');
+const step2 = document.getElementById('step2');
+const siGraciasCard = document.getElementById('si-gracias-card');
+const graciasCard = document.getElementById('gracias-card');
+const perdameCard = document.getElementById('perdame-card');
+const mensajeCard = document.getElementById('mensaje-card');
+const fregasteCard = document.getElementById('fregaste-card');
+const averiguarCard = document.getElementById('averiguar-card');
+const okTePerdonoCard = document.getElementById('ok-te-perdono-card');
+const teamCalienteCard = document.getElementById('team-caliente-card');
+const noFuisteObligadaCard = document.getElementById('no-fuiste-obligada-card');
+
+// Paso 1
+document.getElementById('btn-no').addEventListener('click', ()=>{hide(step1); show(step2);});
+document.getElementById('btn-si').addEventListener('click', ()=>{hide(step1); show(siGraciasCard);});
+
+// Paso 2
+document.getElementById('btn-perdono').addEventListener('click', ()=>{hide(step2); show(graciasCard);});
+document.getElementById('btn-porque').addEventListener('click', ()=>{hide(step2); show(perdameCard);});
+
+// Paso 3
+document.getElementById('btn-ok-perdame').addEventListener('click', ()=>{hide(perdameCard); show(okTePerdonoCard);});
+document.getElementById('btn-no-molestar').addEventListener('click', ()=>{hide(perdameCard); show(mensajeCard);});
+
+// Paso 4
+document.getElementById('btn-dormir').addEventListener('click', ()=>{hide(mensajeCard); show(teamCalienteCard);});
+document.getElementById('btn-no-perdonar').addEventListener('click', ()=>{hide(mensajeCard); show(fregasteCard);});
+
+// Paso 5
+document.getElementById('btn-ok-fregaste').addEventListener('click', ()=>{hide(fregasteCard); show(noFuisteObligadaCard);});
+document.getElementById('btn-premio').addEventListener('click', ()=>{hide(fregasteCard); show(averiguarCard);});
+
+// Botones de volver
+document.querySelectorAll('.back-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const current = btn.parentElement;
+    const prevId = btn.getAttribute('data-back');
+    hide(current);
+    show(document.getElementById(prevId));
+  });
+});
+</script>
+</body>
+</html>
